@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1" charset="UTF-8">
+    <style>
+        @font-face {
+            font-family: 'JetBrains Mono';
+            src: url('path/to/JetBrainsMono-Regular.woff2') format('woff2'),
+                url('path/to/JetBrainsMono-Regular.woff') format('woff');
+            font-weight: normal;
+            font-style: normal;
+        }
+
+        body {
+            -webkit-user-select: none;
+            cursor: default;
+            overflow: hidden;
+        }
+
+        :root {
+            --slider-fill-color: #fe73ff;
+            --slider-track-color: #28282800;
+            --slider-border-color: white;
+            --slider-thumb-color: white;
+            --slider-height: 10px;
+            --slider-border-width: 2px;
+
+            --color-off: #ef4444;
+            --color-on: #10b981;
+        }
+
+        /* box */
+        .box {
+            border-radius: 10px;
+        }
+
+        /* Slider */
+        .slider {
+            -webkit-appearance: none;
+            width: 100%;
+            height: var(--slider-height);
+            background: var(--slider-track-color);
+            border-color: var(--slider-border-color);
+            border-style: solid;
+            border-radius: 15px;
+            border-width: var(--slider-border-width);
+            outline: none;
+            opacity: 1;
+            transition: opacity .2s;
+            /* cursor: pointer; */
+            width: 250px;
+        }
+
+        .slider.small {
+            height: 5px;
+        }
+
+        .slider:hover {
+            opacity: 1;
+        }
+
+        .slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 25px;
+            height: 25px;
+            border-radius: 50%;
+            background: var(--slider-thumb-color);
+            /* cursor: pointer; */
+        }
+
+        .slider::-moz-range-thumb {
+            width: 25px;
+            height: 25px;
+            border-radius: 50%;
+            background: var(--slider-thumb-color);
+            /* cursor: pointer; */
+            border: none;
+        }
+
+        .slider.small::-webkit-slider-thumb {
+            width: 20px;
+            height: 20px;
+        }
+
+        .slider.small::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+        }
+
+        .slider::-moz-range-track {
+            background: transparent;
+            border: none;
+        }
+
+        .slider::-ms-track {
+            background: transparent;
+            border: none;
+            color: transparent;
+        }
+
+        .slider-value {
+            position: absolute;
+            top: 46px;
+            left: 0;
+            transform: translateX(-50%);
+            padding: 3px 6px;
+            background: #282828;
+            color: white;
+            border-radius: 4px;
+            font-size: 12px;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.15s ease;
+            border: solid 2px white;
+            z-index: 12;
+        }
+
+        /* power button */
+        .powerbutton {
+            height: 20px;
+            width: 20px;
+            background-color: #bbb;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            /* cursor: pointer; */
+            transition: background-color 0.2s ease;
+        }
+        .powerbutton.on {
+            background-color: #fe73ff;
+            filter: drop-shadow(0 0 8px #fe73ff);
+        }
+        #reverb-box.off {
+            filter: grayscale(100%);
+            opacity: 0.6;
+            pointer-events: none;
+            transition: all 0.2s ease;
+        }
+        #reverb-box {
+            transition: opacity 0.4s ease;
+            transition: all 0.4s ease;
+        }
+
+        #chorus-box.off {
+            filter: grayscale(100%);
+            opacity: 0.6;
+            pointer-events: none;
+            transition: all 0.2s ease;
+        }
+        #chorus-box {
+            transition: opacity 0.4s ease;
+            transition: all 0.4s ease;
+        }
+        #chorus-gen-enable.on {
+            background-color: #7fffff;
+            filter: drop-shadow(0 0 8px #7fffff);
+        }
+          
+        #file-select-box.off {
+            filter: grayscale(100%);
+            opacity: 0.6;
+            pointer-events: none;
+            transition: all 0.2s ease;
+        }
+        #file-select-box {
+            transition: opacity 0.4s ease;
+            transition: all 0.4s ease;
+        }
+        #impulse-response-enable.on {
+            background-color: #7fffff;
+            filter: drop-shadow(0 0 8px #7fffff);
+        }
+        #reverb-select-box.off {
+            filter: grayscale(100%);
+            opacity: 0.6;
+            pointer-events: none;
+            transition: all 0.2s ease;
+        }
+        #reverb-select-box {
+            transition: opacity 0.4s ease;
+            transition: all 0.4s ease;
+        }
+        #mix-box.off {
+            filter: grayscale(100%);
+            opacity: 0.6;
+            pointer-events: none;
+            transition: all 0.2s ease;
+        }
+        #mix-box {
+            transition: all 0.4s ease;
+        }
+        #audio-buffer-box.off {
+            filter: grayscale(100%);
+            opacity: 0.6;
+            pointer-events: none;
+            transition: all 0.2s ease;
+        }
+        #audio-buffer-box {
+            transition: all 0.4s ease;
+        }
+        #file-dialog-box.off {
+            filter: grayscale(100%);
+            opacity: 0.6;
+            pointer-events: none;
+            transition: all 0.2s ease;
+        }
+        #file-dialog-box {
+            transition: all 0.4s ease;
+        }
+        
+        .freeze-icon {
+            color: white;
+            transition: all 0.2s ease;
+        }
+
+        .freeze-icon.freeze-active {
+            color: #7fffff;
+            text-shadow: 0 0 8px #7fffff;
+        }
+        
+        .resource-scroll {
+            height: 70%;
+            overflow-y: auto;
+            padding: 6px;
+            margin: 8px;
+            font-size: 12px;
+            color: #ccc;
+        }
+
+        .resource-scroll::-webkit-scrollbar {
+            width: 6px;
+        }
+        .resource-scroll::-webkit-scrollbar-track {
+            background: #1b1b1b;
+        }
+        .resource-scroll::-webkit-scrollbar-thumb {
+            background: #555;
+            border-radius: 4px;
+        }
+
+        .resource-item {
+            padding: 4px;
+            border-bottom: 1px solid #3b3b3b;
+            transition: background 0.15s ease;
+        }
+        .resource-item:last-child {
+            border-bottom: none;
+        }
+        .resource-item:hover {
+            background: #3c3c3c;
+            cursor: pointer;
+        }
+    </style>
+</head>
+
+<body oncontextmenu="return false;" style='font-family: "JetBrains Mono", monospace; color:white; background-color:#282828;'>
+    <h1 style='text-align: center; margin: -5px;' id="title"><span style='color:#7fffff; filter: drop-shadow(0 0 6px #7fffffaa);'>Co</span>ro</h1>
+    <a for="title" style="color: #fe73ff; position: fixed; top: 23px; right: 15px;">by Nyuu</a>
+    <hr style="height: 2px; background-color: white; border: none; margin: 5px;">
+    <div id="reverb-box" style="border-radius: 10px; position: fixed; border: solid 2px white; width: 300px; height: 310px; left: 15px; top: 70px;">
+        <div style="pointer-events: all; text-align: center; position: absolute; left: 25px; top: -12px; background-color: #282828; width: 110px; height: 20px; z-index: 5;">
+            <span class="powerbutton" id="reverb-enable">⏻</span>&nbsp;Reverb
+        </div>
+        <div style="position: absolute; width: 100%; height: 100%; overflow: hidden;">
+            <div style="position: absolute; top: 0px; left: 20px">
+                <div id="viewport" style="width:200px; height:100px;"><a style='position: absolute; color: #7fffff; top: 50px; left: 20px; text-align: center; word-wrap: break-word;'>No file selected</a></div>
+
+                <script type="module">
+                    import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.181.0/build/three.module.js';
+                        
+                    const SPEED_OF_SOUND = 343.0;
+                    const MAX_EARLY_MS = 180;
+                    const NUM_PEAKS_TO_USE = 40;
+
+                    export function visualizeIRFromJuce(floatArray, sampleRate) {
+                        const buffer = {
+                            sampleRate,
+                            length: floatArray.length,
+                            numberOfChannels: 1,
+                            getChannelData: () => new Float32Array(floatArray)
+                        };
+                        visualizeDecodedIR(buffer, document.getElementById('viewport'));
+                    }
+                    
+                    window.visualizeIRFromJuce = visualizeIRFromJuce;
+
+                    function visualizeDecodedIR(buffer, container) {
+                            const sr = buffer.sampleRate;
+                            const len = buffer.length;
+                            const nch = buffer.numberOfChannels;
+
+                            // --- combine into mono ---
+                            const mono = new Float32Array(len);
+                            for (let c = 0; c < nch; c++) {
+                                const ch = buffer.getChannelData(c);
+                                for (let i = 0; i < len; i++)
+                                    mono[i] += ch[i] / nch;
+                            }
+
+                            const win = Math.round(sr * 0.0015);
+                            const half = Math.floor(win/2);
+                            const env = new Float32Array(len);
+                            let sum=0;
+                            for (let i=0;i<len;i++){
+                                const x = mono[i];
+                                sum += x*x;
+                                if (i>=win) {
+                                const outIdx = i - win;
+                                sum -= mono[outIdx]*mono[outIdx];
+                                }
+                                if (i>=win-1) env[i-half] = Math.sqrt(sum / win);
+                            }
+
+                            function findPeaks(arr, minDistSamples= Math.round(sr*0.001), threshold=0.01) {
+                                const peaks = [];
+                                for (let i=1;i<arr.length-1;i++){
+                                if (arr[i] > threshold && arr[i] > arr[i-1] && arr[i] >= arr[i+1]) {
+                                    if (peaks.length && (i - peaks[peaks.length-1].idx) < minDistSamples) {
+                                    if (arr[i] > peaks[peaks.length-1].val) peaks[peaks.length-1] = {idx:i, val:arr[i]};
+                                    } else peaks.push({idx:i, val:arr[i]});
+                                }
+                                }
+                                return peaks;
+                            }
+
+                            const peaks = findPeaks(env, Math.round(sr*0.002), 1e-4);
+                            if (!peaks.length) { console.warn('No peaks found'); return; }
+
+                            peaks.sort((a,b)=>a.idx - b.idx);
+                            const earlyWindowSamples = Math.round(sr * (MAX_EARLY_MS/1000));
+                            const early = peaks.filter(p => p.idx < earlyWindowSamples);
+                            if (!early.length) { console.warn('No early peaks'); return; }
+
+                            const directWindow = Math.round(sr * 0.050);
+                            let directCandidate = early.find(p => p.idx < directWindow);
+                            if (!directCandidate) directCandidate = early[0];
+                            const tDirect = directCandidate.idx / sr;
+
+                            const laterPeaks = early.filter(p => p.idx > directCandidate.idx + Math.round(sr*0.0005))
+                                                    .slice(0, NUM_PEAKS_TO_USE);
+
+                            const extras = laterPeaks.map(p => {
+                                const dt = (p.idx / sr) - tDirect;
+                                return Math.max(0, dt * SPEED_OF_SOUND);
+                            }).filter(e => e>0.001);
+
+                            if (!extras.length) {
+                                console.warn('No usable early reflections');
+                                renderBox([4,3,2], tDirect, container);
+                                return;
+                        }
+
+                        function kmeans1D(data, k=3, iter=20) {
+                            const mins = Math.min(...data), maxs = Math.max(...data);
+                            let centers = [];
+                            for (let i=0;i<k;i++) centers.push(mins + (i/(k-1))*(maxs-mins));
+                            for (let it=0; it<iter; it++){
+                            const clusters = Array.from({length:k},()=>[]);
+                            for (const v of data) {
+                                let best = 0, bestd = Math.abs(v-centers[0]);
+                                for (let c=1;c<k;c++){
+                                const d = Math.abs(v-centers[c]);
+                                if (d < bestd) { best = c; bestd = d; }
+                                }
+                                clusters[best].push(v);
+                            }
+                            let changed=false;
+                            for (let c=0;c<k;c++){
+                                if (clusters[c].length===0) continue;
+                                const mean = clusters[c].reduce((a,b)=>a+b,0)/clusters[c].length;
+                                if (Math.abs(mean-centers[c])>1e-6) {
+                                    centers[c]=mean; changed=true;
+                                }
+                            }
+                            if (!changed)
+                                break;
+                        }
+                        return centers;
+                    }
+
+                    let centers = kmeans1D(extras, 3, 30).sort((a,b)=>a-b);
+
+                    const minHalf = 0.4;
+                    const halfs = centers.map(c => Math.max(minHalf, c/2));
+                    const dims = halfs.map(h => h*2).sort((a,b)=>b-a);
+                    while (dims.length < 3) dims.push(2.0);
+                    const clampedDims = dims.map(d => Math.min(Math.max(d, 1.0), 30.0));
+
+                    renderBox(clampedDims, tDirect, container, laterPeaks, extras);
+                    }
+
+                    function renderBox(dims, tDirect, container, peaks=[], extras=[]) {
+                        container.innerHTML = '';
+                        const w = container.clientWidth || 600, h = container.clientHeight || 400;
+
+                        const scene = new THREE.Scene();
+                        const camera = new THREE.PerspectiveCamera(45, w/h, 0.1, 1000);
+                        const renderer = new THREE.WebGLRenderer({antialias:true});
+                        renderer.setSize(w,h);
+                        scene.background = new THREE.Color( 0x282828 );
+                        container.appendChild(renderer.domElement);
+
+                        const W = dims[0], D = dims[1], H = dims[2];
+                        const geometry = new THREE.BoxGeometry(W, H, D);
+                        const edges = new THREE.EdgesGeometry(geometry);
+                        const line = new THREE.LineSegments(edges, new THREE.LineBasicMaterial({color:0x7fffff}));
+                        
+                        line.position.y = H/2;
+                        scene.add(line);
+
+                        const floor = new THREE.Mesh(
+                            new THREE.PlaneGeometry(W, D, 1,1),
+                            new THREE.MeshBasicMaterial({color:0x7fffff, wireframe:false, opacity:0.06, transparent:true})
+                        );
+                        floor.rotation.x = -Math.PI/2;
+                        scene.add(floor);
+                        
+                        camera.position.set(W*1.2, H*1.2, D*1.2);
+                        camera.lookAt(new THREE.Vector3(0, H/2, 0));
+
+                        const light = new THREE.AmbientLight(0xffffff, 0.9);
+                        scene.add(light);
+
+                        let angle = 0;
+                        function animate(){
+                            requestAnimationFrame(animate);
+                            angle += 0.003;
+                            camera.position.x = Math.cos(angle) * (Math.max(W,D,H)*1.1);
+                            camera.position.z = Math.sin(angle) * (Math.max(W,D,H)*1.1);
+                            camera.lookAt(new THREE.Vector3(0,H/2,0));
+                            renderer.render(scene, camera);
+                        }
+                        animate();
+                    }
+                </script>
+            </div>
+            <div class="box" id="file-select-box" style="position: absolute; border: solid 2px white; top: 112px; left: 20px; width: 190px; height: 83px;">
+                <div style="pointer-events: none; text-align: center; position: absolute; left: 10px; top: -12px; background-color: #282828; width: 170px; height: 20px; z-index: 5;">
+                    <span class="powerbutton" id="impulse-response-enable" style="z-index: 12;">⏻</span>&nbsp;<a style="font-size: 12px;">Impulse Response</a>
+                </div>
+                <div id="resourceList" class="resource-scroll">
+                    <!--div class="resource-item">largeroom.wav</div-->
+                </div>
+            </div>
+            <div class="box" id="file-dialog-box" style="position: absolute; border: solid 2px white; top: 215px; left: 20px; width: 410px; height: 26px;">
+                <button style="position: absolute; width: 90px; height: 18px; top: 4px; left: 315px; color: white; background-color: #7fffff; border: none; border-radius: 6px;" id="open-ir-btn" onclick="openIRDialog();">Browse IR File</button>
+                <a id="ir-filename" style="font-size: 12px; position: absolute; top: 6px; left: 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">No file selected</a>
+            </div>
+            <div class="box" id="reverb-select-box" style="position: absolute; border: solid 2px white; width: 200px; height: 180px; left: 230px; top: 15px;">
+                <!-- Room Size -->
+                <div class="custom-slider" style="width: 100%; position: absolute; top: -18px; left: 10px">
+                    <p style="font-size: 12px; position: absolute; top: 12px; left: 2px;">Room Size</p>
+                    <input data-param="REV_ROOM" style="width: 170px; position: absolute; top: 40px; z-index: 10;" type="range" min="0" max="1" value="0.5" step="0.01" class="slider small">
+                    <img style="position: absolute; top: 54px; left: 2px; filter: invert(100%); width: 16px" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADIAAAAyCAYAAAAeP4ixAAAACXBIWXMAAAsTAAALEwEAmpwYAAACDklEQVR4nO2Yz0tUYRSGH5EWQ0ptLBFcGVHYqoVgWoqrfpH9BTXto0X9BzrSuqilLU2kXIiBVKup1SRBLlwELSIIVBjSsEySIxe+ARnGud+cb673KPeFdzMw73seON/cOx9kypQpLZ0BXgBrzpNAD4dIJ4GnwDYgVf4HPAFOYFz9wLcaANX+DgxhUK3AY2DHA6Li/8CE+64JtQNzDQBUe8GtY6qKDvRyAETFX4HzacNkSls3gK0mrNN+3gZuJw1xPWEI2QMzmhTEtQOCkD0Pz1vNhrjpguWAveW2oCm6CGymACHOf4C+UIgu4EeKEOL8E+jWQuSAkgEIcf4MHG8UogWYNTC8VPm1m81bDwwMLfv4vi/EOeCvgYGlzuE/6wOyYGBYifHbOIgRA0OKp4frgbwyMKB4eqYeyIqBAcXTq/VAPhgYUDxdjDsnmaxrw8Aa/Q6F6DQAIc6nQ0AGDQCI80AISD6g+AtwFWhzjv5hLgXk5UNACsrSd8CxGnnRZ++VmYUQkGlF4WbMPne6F79Gc6dDQBYVhfMeuW8UuYshIL8Uhc88cp8rcte1EKeUuzye4Nnr0IAMKMseemQ/UmZf0oDcTfBn8p4y+44GZFxZ5nM7OKrMHtOAvFSWXfbIvqLMntKAfFKW9XpkX1BmlzQgZWVZdDsZpy5ldlkD8lFZFt1QximnzC5qQDJlysTR0S4cHi98/eFECwAAAABJRU5ErkJggg==" alt="hut">
+                    <img style="position: absolute; top: 56px; left: 170px; margin-left: -12px; filter: invert(100%); width: 16px" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADIAAAAyCAYAAAAeP4ixAAAACXBIWXMAAAsTAAALEwEAmpwYAAAEl0lEQVR4nO2ZXYhVVRTHf9fsQ/u42fhRUBm+6ICROgQ95UdBIgVZWS9pJhZk4CdZGoQ+OIhvpQnSQ/RWRllvlmUmgyWMmqCVktKEkKUMpNOkhnNiwf8c1mzPHc+5596ZuZN/WMyZffZee/3X3mvtdfaFaxhaaAMeHUR6qkYkKWpIrfQUNqCoIbXSM3SJtGVU1N9bqy3vPFkVx/2KIqueKK/jsi71QBGJshIackT2ANMz9FsJvA18BhwATgB/AJ3AZUmn2k6ozw6NWVkFkT1XseuKASHGAfOAbUBHioeKymlgO/AycG8OuzIRGSuv/ZAy8Z/Al8DJAsaflA7TFb47BKwAxhQl8i7Q3YcRNolheQEiNhbpiiqI2bAlL5HhOYzYpzH3AD1VkOjRWKQryihmY59oAna5SS7lMOQtYDUwF5gM3AeMAq6XjFLbZPVZrTFZHXHJ9dklWyuSOOb27QxgfQWlXQrK54ARFMcI6dou3WlzrpdNcTz+nEZmGPCNG2TPJeAmRy4OPptwZIoxttytwMfAQeA3pdx/JZ1qO6g+rRW2yEjN4ZPLMdlSSrHTbE/wbIoHFurdIyLwpBQZrpN33lEarmaf+/jqkK4Z0o3mmqu5zQZkU6jHjoMEnmUsZ4DRgbduAd5Qvs+bebJmvNPA65rLY7RsCvV87TuldfgpOJReBc6m9DsPbFKfJnm1Wc9lN76stmb1iff3JulIc6TNGWO84iLsZ+dPgjA7fQvcoXc36u+igOQa4KEsqTADhkvXWumO51kU2GA27Q1stfhLcMS9sOfb1P4McNgF2gZ5M44Vw62qe+z0fw/4AvhRnupUyuzRs7UdBXaqr22vh6UjRklzbHAJx2x42q3s0SARJHjTvWhR23wVe9a2KvDgWBmxWx7JGhd9nRGma7krR2KsUh+z5Xm1tQRpOYEF1i8uxc4G/tH/X7m9bjHzAXChBsZXkgvA+y4TlhXQkWyaLRsjVdLx7knQrDLbK7WON+v9i8DfdSQQih2MLzhHh4Vph2zuhftdZvAHka3GRGBBPxKInPRoO01yq2LSDtwlm6d4IhaED+r5BsVMt9ubfVXA9ZZuF6vngNdkI8p0lkQSxAOWuIxke3TrAJOInG1b3SpYWbLM2daLSCyWPR5w75o06LsqS/Ui0g4sDYrDqSmVSCqReG9+5FIxLmvZqn0I/F6HeDgu3UsUrx4t+s5Pc2ZFIqFXXnHL6mHb7zHlevua/Bz4HvjVVb6xnotq61CfHSoUbezMoJzx59Uyl24rSYKsHtsPrJPxaRMXRVmVbqscGAd5VEsioVxWeWBXQBuBxcDjyn7j9UV4u/SX9L+d2hOAacAT2kJWinxa8AIjQdTgkmCgDblGhDoRsfI7K2bVg0hXrRVmRC3mPO8VtjUwkb1e4bwGJvKUV1jSVX2jEdkdfHYnp+rhBiJyRIdsKsboin+wE9mZcud2BYbpguzcICTyly6/e12TXg1WeW7O+Z1eLyJd+pkuvGHJhbJu/A4MAJF2FZY1r7Tv1u97Vq2eqgORU8AnwEuaq99wJzBH+9Z+IM2LbRo7R7r43+M/eYT+n1w4RvwAAAAASUVORK5CYII=" alt="stadium-">
+                    <p class="slider-value"><span>0.5</span></p>
+                </div>
+
+                <!-- Damping -->
+                <div class="custom-slider" style="width: 100%; position: absolute; top: 32px; left: 10px">
+                    <p style="font-size: 12px; position: absolute; top: 12px; left: 2px;">Damping</p>
+                    <input data-param="REV_DAMP" style="width: 170px; position: absolute; top: 40px; z-index: 10;" type="range" min="0" max="1" value="0.5" step="0.01" class="slider small">
+                    <img style="position: absolute; top: 54px; left: 2px; filter: invert(100%); width: 16px" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADIAAAAyCAYAAAAeP4ixAAAACXBIWXMAAAsTAAALEwEAmpwYAAAES0lEQVR4nO2ZW4hWVRTHfzM6qFk5InYvLEwNw5JE08iHysoiA6PUIJKgeTFCSqPLQ0hCpSQUXSimSKiwCAorDXzRyiIVy5TEboJ3u41aVuZ8nljw/+Jw3PucfW5TwvxhMQ/f2muv/5y91l5rbehFL5oYATwHfA/8CXwBPAZcBfTnBMApwJPAESDySBfwAnAp/0O0AXOA/XL2GLAMmACcCswEfkgQaugr1YLRwOPAR8BO/Wf3AJ8DncB9wBTgbGAAMAqYC3wTc/BTEUjiLNlKfqG7qyTQAiwEjqYciSwxMrNky4e5jnVbqiSyWEb/AJYAVwPnKTAvBK4H7lEArwH2SXcb8AYwHegbsM8FDiK/V0Viis70X8CV1Iu+2itOxPYtjYFKkWbwQXoGvyaIGLE7gT5ljL4oY5uUeXoCP3li7FugA2jNY6wfsCj2aceWdO5aYLkynf0dlKJ7JCNprJJ/mRgPbNWibuC2EgQsDb/vcOZRj/60wAz4VNbGN+gLRIqNyQUJtAPzHOe9Ka951q0OJGIXayq+k+KSEjWPXYq/ZTjyrGdtVyARu/W9GBSLiVwBFcPDgY5YQI9zrN+T44L1/qPbRKKho1EEP+dwZLNj/fM51lsse/GJlG4qSGRfDkc+c6wfk2O9xaAXC6T0UkEiSwOdsB5komP96TmIWBr24gopWfotgomBTlgF7MItOYj8mObIACn9nVGlpuFwgBO/eNa+l4OIz8ZxN+uQgkS2Bzjh+uKtOnKhRDZkOXJQisMcvw1WmW7Z6RrP+rUpm+9UAzY85TREgWLtsBftSr/dqnyTeCZmaIda1DSduHQG1Ei7AkmYj5ekGXpaih86fjtHzVLSoLWzyQIxufErgZdsZyARs+fFVNX+DU9PvcZjdKVD9wngELBbt31o4rg58GucmXakmuWBjWtcOOAxbJdgVRgWQKRbserEQ1Jan9JAveMx/EhFJNo0oQk5WjZKcuJLKdjx8uG0WAkTFxtClMFIDTd25MxaN6al3Ky74+TEhl+VJPCBY9gQlSlRmlO+8wMcmKw0aY3XpJzODwVmA+8GtLRRkRJlhX503QtV4YGcN3eUIWbrONwfkp9L4PYKCUSSva6NLo6VEHVgXQ1EPnZt1BIbOrhKk7JIVgRVyEJfNjqqAGyr4U0kqkHGuTabnva5SmJqDSS+9pU9y6RgQV8GJyU2OCPxNlKFdKe0EP/WWfZEUATXKaAbKhbv1VNDc05WlRzUNNKJVilZfBTBXSIQ1SwbVQ140aL/4rEC86w7eojE+tBsulwLrI8IxQyd17pJ7NcwPAjjNTmxhW8F1FwdJd8TQ2V31kTRV0bEa6FN6r87NK9q19v32z1AYK96EysyC8GC6fWKi7s06VKP87Kau1uBi6gQA/VyOx94VTOkMmV3Qy+8b+ot0lLzufxH6AdcrjtiqbrKQzFnD6t/36yBxCL1HpfpouxFLzjB8A+sjKCw0bqZIgAAAABJRU5ErkJggg==" alt="rock">
+                    <img style="position: absolute; top: 56px; left: 170px; margin-left: -12px; filter: invert(100%); width: 16px" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADIAAAAyCAYAAAAeP4ixAAAACXBIWXMAAAsTAAALEwEAmpwYAAACt0lEQVR4nO2ZXYhNURTHfz5uI/IVUdREkYkX8tFgnjRPYpJkRnnwwAMppaSUwqS5ygsvQnlRPHgYD0OKMA8+iqjJJMZX1DU3UcYwhhlHu/7qxLlzzz1373vOzfnXv07nY6/1v3ftvdbaG1KkSJHChzHAReAqMI0qxSjgLOCJb4FlVCGO+0T84QCwjSrC0QARfp4GMiQc+4uIsM3nwG5gnE0Ruyosws88cAiYVK6IrcBwjEI88YMETYkiYgPwMwEiPB8/A1lgalgRjcD3BDjuFWAfcAKYWUzI6wQ464XgF+AYML2QkHnAXUvGVoWIgLHAfOCw8lKpNnqBhSMNftDCPGmgNKwA+iPYuVls4OXAM8ch8gO4BcySzSXAuRIFDaqEGhHjgVPAL8eCbv9ldzKwE3gc4tt3pfzta4H3DoX0F4mMM1qxgr7dS4mYAVxzJOR+CPsTgR3AHYWkWWH3hAmrIJiP9mkgWyK+AYuJCYuAC8CbMuZPDrgELIhLRIoUMcDUPuuBVqAd6AI+KmkN6rpLz44A65K0kTEXOADci9jDDKm+M2PMqbTzo4FNysg2s74Zy5QsG2XDKVqApw6zvCd2A5tdCKhTpelVmDds5potEUtsWxywsYdWC5wHemIU0iMfjC9WsDIGEfVRHM2oF86rbO8E2oAmVb+NMQhplO0m+dIp3/LaWTEd7T/Ixhg+UdkWJMRl8+SKuSAhvRYGXq1JaVrVK+r7v4rmukPPavWuEyFZS0LCosFVaGUkplB/HJaPVDiuUSKdINbpXqveKcdGn0QETnb/MdtSHStct9zaRuUQ8FA/tFnJaoiA2Yr3uER0yAerBWMl94dfAc04Qo22ZbodCngCbI8aPlG2hkzJchJ4acH5FzoyqCcBnWKLVpLLwAMl2E9qmIZ1ndOzdr3bHEdnmCLF/4jfcl8dl3UcSp8AAAAASUVORK5CYII=" alt="soft">
+                    <p class="slider-value"><span>0.5</span></p>
+                </div>
+
+                 <!-- Width -->
+                <div class="custom-slider" style="width: 100%; position: absolute; top: 82px; left: 10px">
+                    <p style="font-size: 12px; position: absolute; top: 12px; left: 2px;">Width</p>
+                    <input data-param="REV_WIDTH" style="width: 170px; position: absolute; top: 40px; z-index: 10;" type="range" min="0" max="1" value="1" step="0.01" class="slider small">
+                    <a style="position: absolute; top: 56px; left: 2px; font-size: 12px;">→|←</a>
+                    <a style="position: absolute; top: 56px; left: 155px; font-size: 12px;">|↔|</a>
+                    <p class="slider-value"><span>0.5</span></p>
+                </div>
+                
+                <!-- Freeze -->
+                <div class="custom-slider" style="width: 100%; position: absolute; top: 145px; left: 10px">
+                    <p style="font-size: 12px; position: absolute; top: 0px; left: 2px;">Freeze Mode</p>
+                    <span id="freeze-icon" class="freeze-icon" style="font-size: 18px; position: absolute; top: 8px; left: 90px; z-index: 12;">❄</span>
+                </div>
+            </div>
+
+            <div class="box" id="mix-box" style="position: absolute; left: 347px; top: 115px;">
+                <!-- Wet -->
+                <div class="custom-slider" style="width: 100%; position: absolute;">
+                    <p style="position: absolute; top: -115px; left: 115px;">Wet</p>
+                    <input data-param="REV_WET" style="-webkit-transform: rotate(270deg); position: absolute; top: 40px; z-index: 10;" type="range" min="0" max="100" value="33" step="1" class="slider">
+                    <p class="slider-value" style="visibility: hidden;"><span>0.5</span></p>
+                </div>
+
+                <!-- Dry -->
+                <div class="custom-slider" style="width: 100%; position: absolute; left: 50px">
+                    <p style="position: absolute; top: -115px; left: 115px;">Dry</p>
+                    <input data-param="REV_DRY" style="position: absolute; -webkit-transform: rotate(270deg); top: 40px; z-index: 10;" type="range" min="0" max="100" value="40" step="1" class="slider">
+                    <p class="slider-value" style="visibility: hidden;"><span>0.5</span></p>
+                </div>
+            </div>
+            <div class="custom-slider" id="audio-buffer-box" style="width: 100%; position: absolute; top: 220px; left: 20px">
+                <p style="font-size: 12px; position: absolute; top: 22px; left: 2px;">Audio Buffer Length</p>
+                <input data-param="IR_LEN" style="position: absolute; width: 410px; top: 55px; z-index: 10;" type="range" min="0.5" max="6" value="2" step="0.5" class="slider small">
+                <p class="slider-value"><span>0.5</span> s</p>
+            </div>
+        </div>
+    </div>
+    <div id="chorus-box" style="border-radius: 10px; position: fixed; border: solid 2px white; width: 280px; height: 310px; left: 330px; top: 70px;">
+        <div style="pointer-events: all; text-align: center; position: absolute; left: 25px; top: -12px; background-color: #282828; width: 110px; height: 20px; z-index: 5;">
+            <span class="powerbutton" id="chorus-gen-enable" style="z-index: 12;">⏻</span>&nbsp;Chorus
+        </div>
+        <div style="position: absolute; width: 100%; height: 100%; overflow: hidden;">
+            <!-- Rate -->
+            <div class="custom-slider" style="width: 100%; position: absolute; top: -10px; left: 15px">
+                <p style="position: absolute; top: 12px; left: 2px;">Rate</p>
+                <input data-param="CHR_RATE" style="position: absolute; width: 420px; top: 55px; z-index: 10;" type="range" min="0.01" max="15" value="1" step="0.01" class="slider">
+                <p class="slider-value"><span>0.5</span> Hz</p>
+            </div>
+            
+            <!-- Depth -->
+            <div class="custom-slider" style="width: 100%; position: absolute; top: 45px; left: 15px">
+                <p style="position: absolute; top: 12px; left: 2px;">Depth</p>
+                <input data-param="CHR_DEPTH" style="position: absolute; width: 420px; top: 55px; z-index: 10;" type="range" min="0" max="1" value="0.5" step="0.01" class="slider">
+                <p class="slider-value"><span>0.5</span></p>
+            </div>
+            
+            <!-- Centre Delay -->
+            <div class="custom-slider" style="width: 100%; position: absolute; top: 100px; left: 15px">
+                <p style="position: absolute; top: 12px; left: 2px;">Centre Delay</p>
+                <input data-param="CHR_CENDLAY" style="position: absolute; width: 420px; top: 55px; z-index: 10;" type="range" min="0" max="30" value="5" step="0.01" class="slider">
+                <p class="slider-value"><span>0.5</span> ms</p>
+            </div>
+            
+            <!-- Feedback -->
+            <div class="custom-slider" style="width: 100%; position: absolute; top: 155px; left: 15px">
+                <p style="position: absolute; top: 12px; left: 2px;">Feedback</p>
+                <input data-param="CHR_FEEDBACK" style="position: absolute; width: 420px; top: 55px; z-index: 10;" type="range" min="-1" max="1" value="0" step="0.01" class="slider">
+                <p class="slider-value"><span>0.5</span></p>
+            </div>
+            
+            <!-- Stereo Phase Offset -->
+            <div class="custom-slider" style="width: 100%; position: absolute; top: 210px; left: 15px">
+                <p style="position: absolute; top: 12px; left: 2px;">Stereo Phase Offset</p>
+                <input data-param="CHR_STEREO" style="position: absolute; width: 420px; top: 55px; z-index: 10;" type="range" min="0" max="180" value="0" step="1" class="slider">
+                <p class="slider-value"><span>0.5</span></p>
+            </div>
+            
+            <!-- Mix -->
+            <div class="custom-slider" style="width: 100%; position: absolute; top: 100px; left: 360px">
+                <p style="position: absolute; top: -100px; left: 115px;">Mix</p>
+                <p style="position: absolute; top: -75px; left: 150px;">Wet</p>
+                <p style="position: absolute; top: 150px; left: 150px;">Dry</p>
+                <input data-param="CHR_MIX" style="position: absolute; -webkit-transform: rotate(270deg); top: 55px; z-index: 10;" type="range" min="0" max="1" value="0.5" step="0.01" class="slider">
+                <p class="slider-value" style="visibility: hidden;"><span>0.5</span></p>
+            </div>
+            
+        </div>
+    </div>
+    <script>
+        document.addEventListener("contextmenu", e => e.preventDefault());
+        
+        const reverbEnableButton = document.getElementById("reverb-enable");
+        const reverbEnableBox = document.getElementById("reverb-box");
+        const chorusEnableButton = document.getElementById("chorus-gen-enable");
+        const chorusEnableBox = document.getElementById("chorus-box");
+        
+        const irEnable = document.getElementById("impulse-response-enable");
+        const fileBox = document.getElementById("file-select-box");
+        const reverbSelectBox = document.getElementById("reverb-select-box");
+        const mixBox = document.getElementById("mix-box");
+        const abBox = document.getElementById("audio-buffer-box");
+        const fileDialogBox = document.getElementById("file-dialog-box");
+
+        reverbEnableBox.classList.add("off");
+        reverbEnableButton.addEventListener("click", function() {
+            this.classList.toggle("on");
+            reverbEnableBox.classList.toggle("off");
+            if (reverbEnableBox.classList.contains("off")) {
+                sendToggleToJuce('REV_ON', 0);
+                chorusEnableBox.style.left = '330px';
+                chorusEnableBox.style.visibility = 'visible';
+                reverbEnableBox.style.width = '300px';
+                irEnable.style.pointerEvents = 'none';
+            } else {
+                sendToggleToJuce('REV_ON', 1);
+                chorusEnableBox.style.left = '600px';
+                chorusEnableBox.style.visibility = 'hidden';
+                reverbEnableBox.style.width = '565px';
+                irEnable.style.pointerEvents = 'all';
+            }
+        });
+        chorusEnableBox.classList.add("off");
+        chorusEnableButton.addEventListener("click", function() {
+            this.classList.toggle("on");
+            chorusEnableBox.classList.toggle("off");
+            if (chorusEnableBox.classList.contains("off")) {
+                sendToggleToJuce('CHR_ON', 0);
+                reverbEnableBox.style.left = '15px';
+                reverbEnableBox.style.visibility = 'visible';
+                chorusEnableBox.style.width = '250px';
+                chorusEnableBox.style.left = '330px'
+            } else {
+                sendToggleToJuce('CHR_ON', 1);
+                reverbEnableBox.style.left = '-350px';
+                reverbEnableBox.style.visibility = 'hidden';
+                chorusEnableBox.style.width = '565px';
+                chorusEnableBox.style.left = '15px'
+            }
+        });
+        fileBox.classList.add("off");
+        
+        abBox.classList.add("off");
+        fileDialogBox.classList.add("off");
+        
+        irEnable.addEventListener("click", function() {
+            this.classList.toggle("on");
+            fileBox.classList.toggle("off");
+            if (fileBox.classList.contains("off")) {
+                sendToggleToJuce('IR_ON', 0);
+                reverbSelectBox.classList.remove("off");
+                mixBox.classList.remove("off");
+                abBox.classList.add("off");
+                fileDialogBox.classList.add("off");
+            } else {
+                sendToggleToJuce('IR_ON', 1);
+                reverbSelectBox.classList.add("off");
+                mixBox.classList.add("off");
+                abBox.classList.remove("off");
+                fileDialogBox.classList.remove("off");
+            }
+        });
+        
+        document.getElementById("freeze-icon").addEventListener("click", function () {
+            sendToggleToJuce('REV_FREEZE', this.classList.toggle("freeze-active"));
+        });
+        
+        function initSliders() {
+            const sliders = document.querySelectorAll(".slider");
+
+            sliders.forEach(slider => {
+                const container = slider.closest(".custom-slider");
+                const valueSpan = container.querySelector(".slider-value span");
+                const tooltip = container.querySelector(".slider-value");
+
+                let hideTimeout = null;
+
+                function applyFill() {
+                    const min = parseFloat(slider.min);
+                    const max = parseFloat(slider.max);
+                    const value = parseFloat(slider.value);
+                    const percent = ((value - min) / (max - min)) * 100;
+                    slider.style.backgroundImage =
+                        `linear-gradient(to right, var(--slider-fill-color) 0%, 
+                                        var(--slider-fill-color) ${percent}%, 
+                                        var(--slider-track-color) ${percent}%, 
+                                        var(--slider-track-color) 100%)`;
+                    tooltip.style.left = `calc(${percent}% )`;
+                }
+
+                function showTooltip() {
+                    tooltip.style.opacity = 1;
+
+                    clearTimeout(hideTimeout);
+                    hideTimeout = setTimeout(() => {
+                        tooltip.style.opacity = 0;
+                    }, 200);
+                }
+
+                slider.addEventListener("input", () => {
+                    valueSpan.textContent = slider.value;
+                    applyFill();
+                    showTooltip();
+                    
+                    sendToJuceParameter(slider.dataset.param, slider.value);
+                });
+
+                slider.addEventListener("mousedown", showTooltip);
+                slider.addEventListener("touchstart", showTooltip);
+
+                // Initialize appearance
+                valueSpan.textContent = slider.value;
+                applyFill();
+            });
+        }
+
+        initSliders();
+        
+        function sendToJuceParameter(paramID, normalizedValue) {
+            const msg = JSON.stringify({
+                type: "slider",
+                data: {
+                    id: paramID,
+                    value: parseFloat(normalizedValue)
+                }
+            });
+
+            window.location = "juce://msg/" + encodeURIComponent(msg);
+        }
+        
+        function sendToggleToJuce(paramID, isOn) {
+            const msg = JSON.stringify({
+                type: "toggle",
+                data: {
+                    id: paramID,
+                    value: isOn ? 1.0 : 0.0
+                }
+            });
+
+            window.location = "juce://msg/" + encodeURIComponent(msg);
+        }
+        
+        function receiveIRList(obj) {
+            const list = document.getElementById("resourceList");
+            list.innerHTML = "";
+
+            obj.files.forEach((filename, index) => {
+                const item = document.createElement("div");
+                item.className = "resource-item";
+                item.innerText = filename;
+
+                item.onclick = () => {
+                    const msg = JSON.stringify({
+                        type: "selectIR",
+                        data: { name: filename }
+                    });
+                    console.log(msg);
+
+                    window.location = "juce://msg/" + encodeURIComponent(msg);
+                };
+
+                list.appendChild(item);
+            });
+        }
+        
+        function openIRDialog() {
+            const msg = JSON.stringify({
+                type: "open-ir-dialog"
+            });
+
+            window.location = "juce://msg/" + encodeURIComponent(msg);
+        }
+        
+        function setIRFilename(name) {
+            document.getElementById('ir-filename').textContent = name;
+        }
+        
+        function noticeIR() {
+            document.getElementById('viewport').innerHTML = "<a style='position: absolute; color: #7fffff; top: 40px; text-align: center; word-wrap: break-word;'>File is to large to visualize</a>"
+        }
+    </script>
+</body>
+</html>
